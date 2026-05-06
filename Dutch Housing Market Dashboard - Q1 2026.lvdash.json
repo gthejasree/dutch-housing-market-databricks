@@ -1,0 +1,479 @@
+{
+  "datasets": [
+    {
+      "name": "9a8663f6",
+      "displayName": "Market Overview",
+      "queryLines": [
+        "SELECT \r\n",
+        "    ROUND(AVG(avg_purchase_price), 0) AS `National Avg Price (EUR)`,\r\n",
+        "    ROUND(AVG(yoy_pct_change_price), 2) AS `Avg YoY Growth (%)`,\r\n",
+        "    SUM(sold_dwellings) AS `Total Dwellings Sold`,\r\n",
+        "    COUNT(DISTINCT region) AS `Regions Analyzed`\r\n",
+        "FROM gold.housing_summary;"
+      ],
+      "catalog": "dutch_housing_analysis",
+      "schema": "gold"
+    },
+    {
+      "name": "d0b72c32",
+      "displayName": "Average Price by Province",
+      "queryLines": [
+        "SELECT \r\n",
+        "    province,\r\n",
+        "    ROUND(AVG(avg_purchase_price), 0) AS avg_price\r\n",
+        "FROM silver.housing_prices_clean\r\n",
+        "GROUP BY province\r\n",
+        "ORDER BY avg_price DESC;"
+      ],
+      "catalog": "dutch_housing_analysis",
+      "schema": "silver"
+    },
+    {
+      "name": "9a26b740",
+      "displayName": "Top 10 Most Expensive Regions",
+      "queryLines": [
+        "SELECT \r\n",
+        "    region,\r\n",
+        "    ROUND(avg_purchase_price, 0) AS avg_price\r\n",
+        "FROM gold.housing_summary\r\n",
+        "ORDER BY avg_price DESC \r\n",
+        "LIMIT 10;"
+      ],
+      "catalog": "dutch_housing_analysis",
+      "schema": "gold"
+    },
+    {
+      "name": "9d3b2ea1",
+      "displayName": "Price vs Number of Sales",
+      "queryLines": [
+        "SELECT \r\n",
+        "    region,\r\n",
+        "    avg_purchase_price,\r\n",
+        "    sold_dwellings,\r\n",
+        "    province\r\n",
+        "FROM gold.housing_summary;"
+      ],
+      "catalog": "dutch_housing_analysis",
+      "schema": "gold"
+    },
+    {
+      "name": "b28bb834",
+      "displayName": "YoY Growth by Province",
+      "queryLines": [
+        "SELECT \r\n",
+        "    province,\r\n",
+        "    ROUND(AVG(yoy_pct_change_price), 2) AS avg_yoy_growth\r\n",
+        "FROM silver.housing_prices_clean\r\n",
+        "GROUP BY province\r\n",
+        "ORDER BY avg_yoy_growth DESC;"
+      ],
+      "catalog": "dutch_housing_analysis",
+      "schema": "silver"
+    },
+    {
+      "name": "5ad94b13",
+      "displayName": "Data Table",
+      "queryLines": [
+        "SELECT \r\n",
+        "    region,\r\n",
+        "    province,\r\n",
+        "    avg_purchase_price,\r\n",
+        "    sold_dwellings,\r\n",
+        "    yoy_pct_change_price\r\n",
+        "FROM gold.housing_summary\r\n",
+        "ORDER BY avg_purchase_price DESC;"
+      ],
+      "catalog": "dutch_housing_analysis",
+      "schema": "gold"
+    }
+  ],
+  "pages": [
+    {
+      "name": "61e03f6a",
+      "displayName": "DHMD",
+      "layout": [
+        {
+          "widget": {
+            "name": "average-price-by-province",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "d0b72c32",
+                  "fields": [
+                    {
+                      "name": "province",
+                      "expression": "`province`"
+                    },
+                    {
+                      "name": "sum(avg_price)",
+                      "expression": "SUM(`avg_price`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "showTitle": true,
+                "title": "Average House Price by Province",
+                "headerAlignment": "center"
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "province",
+                  "displayName": "Province",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(avg_price)",
+                  "displayName": "Average Price",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 3,
+            "width": 12,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "5dc37d5a",
+            "multilineTextboxSpec": {
+              "lines": [
+                "<span style=\"text-align:center;display:block\"><span style=\"font-size: 36px;line-height: 1.5;\">**Dutch Housing Market Analysis**</span></span>\n",
+                "\n",
+                "<span style=\"text-align:center;display:block\">Q1 2026 | Source: CBS | Built on Databricks Lakehouse</span>"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "top-10-expensive-regions",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "9a26b740",
+                  "fields": [
+                    {
+                      "name": "region",
+                      "expression": "`region`"
+                    },
+                    {
+                      "name": "sum(avg_price)",
+                      "expression": "SUM(`avg_price`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "showTitle": true,
+                "title": "Top 10 Most Expensive Regions in Netherlands",
+                "headerAlignment": "center"
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "region",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(avg_price)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "region",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 9,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "price-vs-number-of-sales",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "9d3b2ea1",
+                  "fields": [
+                    {
+                      "name": "province",
+                      "expression": "`province`"
+                    },
+                    {
+                      "name": "sum(avg_purchase_price)",
+                      "expression": "SUM(`avg_purchase_price`)"
+                    },
+                    {
+                      "name": "sum(sold_dwellings)",
+                      "expression": "SUM(`sold_dwellings`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "showTitle": true,
+                "title": "Price vs Number of Sales",
+                "headerAlignment": "center"
+              },
+              "widgetType": "scatter",
+              "encodings": {
+                "x": {
+                  "fieldName": "sum(avg_purchase_price)",
+                  "displayName": "Average Purchase Price",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(sold_dwellings)",
+                  "displayName": "Sold Dwellings",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "province",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 9,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "yoy-growth-by-province",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "b28bb834",
+                  "fields": [
+                    {
+                      "name": "province",
+                      "expression": "`province`"
+                    },
+                    {
+                      "name": "sum(avg_yoy_growth)",
+                      "expression": "SUM(`avg_yoy_growth`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "showTitle": true,
+                "title": "YoY Growth by Province",
+                "headerAlignment": "center"
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "province",
+                  "displayName": "Province",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(avg_yoy_growth)",
+                  "displayName": "Average YOY Growth",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 15,
+            "width": 12,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "province1",
+            "queries": [
+              {
+                "name": "dashboards/01f148a65d3c1079b6f4bba98911b539/datasets/01f148a8fd9914959ad85370b6e0e3e1_province",
+                "query": {
+                  "datasetName": "d0b72c32",
+                  "fields": [
+                    {
+                      "name": "province",
+                      "expression": "`province`"
+                    },
+                    {
+                      "name": "province_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "dashboards/01f148a65d3c1079b6f4bba98911b539/datasets/01f1492e218f1d50a7d89ffea56792df_region",
+                "query": {
+                  "datasetName": "9a26b740",
+                  "fields": [
+                    {
+                      "name": "region",
+                      "expression": "`region`"
+                    },
+                    {
+                      "name": "region_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "dashboards/01f148a65d3c1079b6f4bba98911b539/datasets/01f1492ef6a4144cbc805bc085ecba23_province",
+                "query": {
+                  "datasetName": "9d3b2ea1",
+                  "fields": [
+                    {
+                      "name": "province",
+                      "expression": "`province`"
+                    },
+                    {
+                      "name": "province_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "dashboards/01f148a65d3c1079b6f4bba98911b539/datasets/01f1492fa23e13838234d6a490f296df_province",
+                "query": {
+                  "datasetName": "b28bb834",
+                  "fields": [
+                    {
+                      "name": "province",
+                      "expression": "`province`"
+                    },
+                    {
+                      "name": "province_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": "Province"
+              },
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "province",
+                    "queryName": "dashboards/01f148a65d3c1079b6f4bba98911b539/datasets/01f148a8fd9914959ad85370b6e0e3e1_province"
+                  },
+                  {
+                    "fieldName": "region",
+                    "queryName": "dashboards/01f148a65d3c1079b6f4bba98911b539/datasets/01f1492e218f1d50a7d89ffea56792df_region"
+                  },
+                  {
+                    "fieldName": "province",
+                    "queryName": "dashboards/01f148a65d3c1079b6f4bba98911b539/datasets/01f1492ef6a4144cbc805bc085ecba23_province"
+                  },
+                  {
+                    "fieldName": "province",
+                    "queryName": "dashboards/01f148a65d3c1079b6f4bba98911b539/datasets/01f1492fa23e13838234d6a490f296df_province"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 9,
+            "height": 1
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "de90c887",
+      "displayName": "Global Filters",
+      "pageType": "PAGE_TYPE_GLOBAL_FILTERS",
+      "layoutVersion": "GRID_V1"
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "widgetHeaderAlignment": "ALIGNMENT_UNSPECIFIED"
+    },
+    "applyModeEnabled": false
+  }
+}
